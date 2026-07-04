@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>سلة التسوق | LUXURY SCENT</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+</head>
+<body class="cart-page">
+    <nav class="navbar">
+        <div class="logo">LUXURY SCENT</div>
+        <ul class="nav-links">
+            <li><a href="index.html">الرئيسية</a></li>
+            <li><a href="shop.html">المتجر</a></li>
+            <li><a href="about.html">قصتنا</a></li>
+            <li><a href="contact.html">تواصل معنا</a></li>
+            <li><a href="cart.html">السلة</a></li>
+        </ul>
+    </nav>
+
+    <div style="text-align: center; padding-top: 40px;">
+        <h1>سلة مشترياتك</h1>
+        <p>راجع اختياراتك قبل إتمام الطلب</p>
+    </div>
+
+    <div id="cartContainer">
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th>المنتج</th>
+                    <th>الصورة</th>
+                    <th>السعر</th>
+                    <th>إجراء</th>
+                </tr>
+            </thead>
+            <tbody id="cartItems">
+                </tbody>
+        </table>
+        
+        <div class="total-section">
+            الإجمالي: <span id="cartTotal">0</span> ر.ي
+        </div>
+
+        <div style="text-align: center; margin-bottom: 50px;">
+            <button class="btn-gold-lg" onclick="checkout()">إتمام عملية الشراء</button>
+        </div>
+    </div>
+
+    <script>
+        function loadCart() {
+            const cartItems = JSON.parse(localStorage.getItem('myCart')) || [];
+            const tableBody = document.getElementById('cartItems');
+            const totalDisplay = document.getElementById('cartTotal');
+            let total = 0;
+
+            tableBody.innerHTML = '';
+
+            if (cartItems.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="4" style="padding:50px;">سلتك فارغة حالياً.. ابدأ التسوق الآن!</td></tr>';
+                totalDisplay.innerText = '0';
+                return;
+            }
+
+            cartItems.forEach((item, index) => {
+                const itemPrice = parseFloat(item.price);
+                total += itemPrice;
+
+                tableBody.innerHTML += `
+                    <tr>
+                        <td style="font-weight: bold;">${item.name}</td>
+                        <td><img src="${item.img}" class="cart-img" alt="${item.name}"></td>
+                        <td>${item.price} ر.ي</td>
+                        <td>
+                            <button class="delete-btn" onclick="removeFromCart(${index})">
+                                <i class="fas fa-trash"></i> حذف
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            totalDisplay.innerText = total;
+        }
+
+        function removeFromCart(index) {
+            let cartItems = JSON.parse(localStorage.getItem('myCart')) || [];
+            cartItems.splice(index, 1);
+            localStorage.setItem('myCart', JSON.stringify(cartItems));
+            loadCart(); // إعادة تحميل الجدول بعد الحذف
+        }
+
+        function checkout() {
+            const cartItems = JSON.parse(localStorage.getItem('myCart')) || [];
+            if (cartItems.length === 0) {
+                alert('السلة فارغة!');
+            } else {
+                alert('شكرًا لثقتك بـ LUXURY SCENT. سيتم التواصل معك قريباً لتأكيد الطلب.');
+                localStorage.removeItem('myCart');
+                loadCart();
+            }
+        }
+
+        // تحميل السلة عند فتح الصفحة
+        window.onload = loadCart;
+    </script>
+</body>
+</html>

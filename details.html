@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>تفاصيل المنتج | LUXURY SCENT</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="details-page">
+
+    <nav class="navbar">
+        <div class="logo">LUXURY SCENT</div>
+        <ul class="nav-links">
+            <li><a href="index.html">الرئيسية</a></li>
+            <li><a href="shop.html">المتجر</a></li>
+            <li><a href="about.html">قصتنا</a></li>
+            <li><a href="contact.html">تواصل معنا</a></li>
+            <li><a href="cart.html">السلة</a></li>
+        </ul>
+    </nav>
+
+    <div class="details-container">
+        <div class="product-image-box">
+            <img id="mainImg" src="" alt="Perfume Image">
+        </div>
+
+        <div class="info-card">
+            <span class="stock-status"><i class="fas fa-check-circle"></i> متوفر حالياً</span>
+            <h1 id="prodName">اسم العطر</h1>
+            <span class="price-tag" id="prodPrice">0 ر.ي</span>
+            <p id="prodDesc">مزيج عطري فاخر صُمم خصيصاً ليمنحك حضوراً لا يُنسى، يتميز بثبات عالي يدوم طويلاً مع نوتات مختارة بعناية.</p>
+            
+            <div class="notes-grid">
+                <div class="note-item"><i class="fas fa-wind"></i><span>القمة</span><span> - </span><span id="note1">زهور</span></div>
+                <div class="note-item"><i class="fas fa-heart"></i><span>القلب</span><span> - </span><span id="note2">توابل</span></div>
+                <div class="note-item"><i class="fas fa-gem"></i><span>القاعدة</span><span> - </span><span id="note3">عنبر</span></div>
+            </div>
+
+            <div class="action-buttons" style="margin-top: 30px; display: flex; flex-direction: column; gap: 15px;">
+                <button id="addToCartBtn" class="btn-gold-lg" style="width: 100%; cursor: pointer;">إضافة إلى السلة</button>
+                <button id="removeFromCartBtn" class="btn-outline" style="width: 100%; cursor: pointer; background: #e74c3c; color: white; border: none; display: none;">إلغاء الإضافة من السلة</button>
+                
+                <div style="display: flex; gap: 10px; justify-content: center;">
+                    <button id="prevBtn" class="btn-outline"> العطر السابق</button>
+                    <a href="shop.html" class="btn-outline" style="text-decoration: none;"><i class="fas fa-th"></i></a>
+                    <button id="nextBtn" class="btn-outline">العطر التالي > </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const products = [
+            { name: "العود الذهبي", price: "350", img: "pr/العود الذهبي.jpg" },
+            { name: "بوس عود", price: "500", img: "pr/بوس عود.jpg" },
+            { name: "boss", price: "280", img: "pr/بوس.jpg" },
+            { name: "خشب", price: "420", img: "pr/خشب.jpg" },
+            { name: "خمرة", price: "310", img: "pr/خمرة.jpg" },
+            { name: "فالنتينو", price: "480", img: "pr/فالنتينو.jpg" },
+            { name: "لهب", price: "390", img: "pr/لهب.jpg" },
+            { name: "You", price: "250", img: "pr/يو.jpg" },
+            { name: "ويذ يو", price: "550", img: "pr/ويذ يو.jpg" },
+            { name: "Sofage", price: "320", img: "pr/saufag.jpg" }
+        ];
+
+        const params = new URLSearchParams(window.location.search);
+        let currentName = params.get('name');
+        
+        let currentIndex = products.findIndex(p => p.name === currentName);
+        if (currentIndex === -1) currentIndex = 0;
+
+        function updateDisplay(index) {
+            const p = products[index];
+            document.getElementById('prodName').innerText = p.name;
+            document.getElementById('prodPrice').innerText = p.price + " ر.ي";
+            document.getElementById('mainImg').src = p.img;
+            document.title = p.name + " - التفاصيل";
+            
+            const newUrl = `?name=${encodeURIComponent(p.name)}&price=${p.price}&img=${encodeURIComponent(p.img)}`;
+            window.history.pushState({path: newUrl}, '', newUrl);
+
+            // تحديث حالة الأزرار عند تغيير المنتج
+            checkCartStatus();
+        }
+
+        // دالة فحص حالة المنتج في السلة
+        function checkCartStatus() {
+            let cart = JSON.parse(localStorage.getItem('myCart')) || [];
+            const currentProduct = products[currentIndex];
+            const addBtn = document.getElementById('addToCartBtn');
+            const removeBtn = document.getElementById('removeFromCartBtn');
+
+            const isExist = cart.some(item => item.name === currentProduct.name);
+
+            if (isExist) {
+                addBtn.style.display = 'none';
+                removeBtn.style.display = 'block';
+            } else {
+                addBtn.style.display = 'block';
+                removeBtn.style.display = 'none';
+            }
+        }
+
+        // إضافة للسلة
+        document.getElementById('addToCartBtn').onclick = () => {
+            let cart = JSON.parse(localStorage.getItem('myCart')) || [];
+            const product = products[currentIndex];
+            
+            cart.push(product);
+            localStorage.setItem('myCart', JSON.stringify(cart));
+            alert('تمت إضافة ' + product.name + ' إلى السلة');
+            checkCartStatus();
+        };
+
+        // إلغاء من السلة
+        document.getElementById('removeFromCartBtn').onclick = () => {
+            let cart = JSON.parse(localStorage.getItem('myCart')) || [];
+            const product = products[currentIndex];
+            
+            cart = cart.filter(item => item.name !== product.name);
+            localStorage.setItem('myCart', JSON.stringify(cart));
+            alert('تمت إزالة ' + product.name + ' من السلة');
+            checkCartStatus();
+        };
+
+        document.getElementById('nextBtn').onclick = () => {
+            currentIndex = (currentIndex + 1) % products.length;
+            updateDisplay(currentIndex);
+        };
+
+        document.getElementById('prevBtn').onclick = () => {
+            currentIndex = (currentIndex - 1 + products.length) % products.length;
+            updateDisplay(currentIndex);
+        };
+
+        updateDisplay(currentIndex);
+    </script>
+</body>
+</html>
